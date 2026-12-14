@@ -31,7 +31,7 @@ function boot(seed = {}) {
   vm.runInContext(appScript + `
     globalThis.__test = {
       App, dbState, validateDatabase, plus, isWorkDay,
-      recalcFrom, recalcDependents,
+      recalcFrom, recalcDependents, historyMarkup,
       get storageBlocked() { return storageBlocked; }
     };
   `, context);
@@ -121,6 +121,28 @@ test('corrupt local database is preserved and writes are blocked', () => {
   assert.equal(api.storageBlocked, true);
   assert.equal(store.shiftmaster_exact_db, raw);
   assert.equal(store.shiftmaster_exact_db_recovery, raw);
+});
+
+
+test('undo history entries cannot be undone again', () => {
+  const { api } = boot();
+  const entry = { id: 'undo_1', type: 'undo', reason: 'Отмена переноса', createdAt: new Date().toISOString(), changes: [] };
+  const markup = api.historyMarkup([entry]);
+  assert.match(markup, /Отменено/);
+  assert.doesNotMatch(markup, /App\\.undo/);
+});
+
+test('one-click completion never creates an actual finish before actual start', () => {
+  const { api } = boot();
+  api.dbState.projects = [{ id: 'p1', title: 'Completion', stages: [
+    { id: 'future', title: 'Future stage', status: 'in_progress', forecastStart: '2099-01-01', forecastFinish: '2099-01-05' }
+  ] }];
+  api.dbState.currentProjectId = 'p1';
+  api.App.completeStage('future');
+  const stage = api.dbState.projects[0].stages[0];
+  assert.equal(stage.status, 'completed');
+  assert.match(stage.actualStart, /^\\d{4}-\\d{2}-\\d{2}$/);
+  assert.equal(stage.actualStart, stage.actualFinish);
 });
 
 test('legacy schema migrates to current calendar schema', () => {
