@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 const html = fs.readFileSync('index.html', 'utf8');
-const match = html.match(/<script>([\\s\\S]*)<\\/script>/);
+const match = html.match(/<script>([\s\S]*)<\/script>/);
 assert.ok(match, 'inline application script exists');
 const appScript = match[1];
 
