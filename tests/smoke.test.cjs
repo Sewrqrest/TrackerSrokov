@@ -129,7 +129,7 @@ test('undo history entries cannot be undone again', () => {
   const entry = { id: 'undo_1', type: 'undo', reason: 'Отмена переноса', createdAt: new Date().toISOString(), changes: [] };
   const markup = api.historyMarkup([entry]);
   assert.match(markup, /Отменено/);
-  assert.doesNotMatch(markup, /App\\.undo/);
+  assert.doesNotMatch(markup, /App\.undo/);
 });
 
 test('one-click completion never creates an actual finish before actual start', () => {
@@ -141,7 +141,7 @@ test('one-click completion never creates an actual finish before actual start', 
   api.App.completeStage('future');
   const stage = api.dbState.projects[0].stages[0];
   assert.equal(stage.status, 'completed');
-  assert.match(stage.actualStart, /^\\d{4}-\\d{2}-\\d{2}$/);
+  assert.match(stage.actualStart, /^\d{4}-\\d{2}-\\d{2}$/);
   assert.equal(stage.actualStart, stage.actualFinish);
 });
 
